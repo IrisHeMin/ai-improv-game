@@ -1,0 +1,769 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Yes, And... AI 即兴产品发布会</title>
+  <script>
+    (() => {
+      const param = new URLSearchParams(window.location.search).get("scoutTheme");
+      const theme =
+        param || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+      document.documentElement.setAttribute("data-theme", theme);
+    })();
+  </script>
+  <style>
+    :root {
+      color-scheme: light;
+      --cp-bg: #f7f4ef;
+      --cp-bg-elevated: #fcfbf8;
+      --cp-surface: #ffffff;
+      --cp-surface-soft: #f5f5f5;
+      --cp-border: #dedede;
+      --cp-border-strong: #919191;
+      --cp-text: #242424;
+      --cp-text-muted: #5c5c5c;
+      --cp-text-soft: #6f6f6f;
+      --cp-accent: #b11f4b;
+      --cp-accent-hover: #9a1a41;
+      --cp-accent-soft: rgba(177, 31, 75, 0.08);
+      --cp-accent-fg: #ffffff;
+      --cp-success: #16a34a;
+      --cp-danger: #dc2626;
+      --cp-warning: #f59e0b;
+      --cp-link: #0078d4;
+      --cp-shadow: 0 18px 48px rgba(0, 0, 0, 0.12);
+      --cp-overlay: rgba(255, 255, 255, 0.8);
+      --cp-panel: rgba(255, 255, 255, 0.86);
+      --cp-panel-strong: rgba(255, 255, 255, 0.96);
+      --cp-sheen: rgba(255, 255, 255, 0.55);
+      --cp-highlight: rgba(177, 31, 75, 0.12);
+    }
+    html[data-theme="dark"] {
+      color-scheme: dark;
+      --cp-bg: #3d3b3a;
+      --cp-bg-elevated: #343231;
+      --cp-surface: #292929;
+      --cp-surface-soft: #2e2e2e;
+      --cp-border: #474747;
+      --cp-border-strong: #5f5f5f;
+      --cp-text: #dedede;
+      --cp-text-muted: #919191;
+      --cp-text-soft: #b0b0b0;
+      --cp-accent: #fd8ea1;
+      --cp-accent-hover: #fb7b91;
+      --cp-accent-soft: rgba(253, 142, 161, 0.14);
+      --cp-accent-fg: #1a1a1a;
+      --cp-success: #4ade80;
+      --cp-danger: #f87171;
+      --cp-warning: #fbbf24;
+      --cp-link: #4da6ff;
+      --cp-shadow: 0 18px 48px rgba(0, 0, 0, 0.32);
+      --cp-overlay: rgba(41, 41, 41, 0.88);
+      --cp-panel: rgba(41, 41, 41, 0.72);
+      --cp-panel-strong: rgba(41, 41, 41, 0.96);
+      --cp-sheen: rgba(255, 255, 255, 0.04);
+      --cp-highlight: rgba(253, 142, 161, 0.12);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--cp-bg);
+      color: var(--cp-text);
+      font-family: "Segoe UI", Aptos, Calibri, -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    button, textarea, input { font: inherit; }
+    button { cursor: pointer; }
+    .app { min-height: 100vh; display: grid; grid-template-columns: 248px 1fr; }
+    .sidebar {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      padding: 28px 20px;
+      border-right: 1px solid var(--cp-border);
+      background: var(--cp-bg-elevated);
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+    }
+    .brand-mark {
+      width: 44px;
+      height: 44px;
+      display: grid;
+      place-items: center;
+      border-radius: 0.625rem;
+      background: var(--cp-accent);
+      color: var(--cp-accent-fg);
+      font-size: 22px;
+      font-weight: 800;
+    }
+    .brand h1 { margin: 10px 0 4px; font-size: 19px; line-height: 1.25; }
+    .brand p { margin: 0; color: var(--cp-text-muted); font-size: 13px; }
+    .nav { display: grid; gap: 8px; }
+    .nav button {
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--cp-text-muted);
+      text-align: left;
+      padding: 11px 12px;
+      border-radius: 0.625rem;
+      font-weight: 650;
+    }
+    .nav button:hover { background: var(--cp-surface-soft); color: var(--cp-text); }
+    .nav button.active {
+      background: var(--cp-accent-soft);
+      border-color: var(--cp-highlight);
+      color: var(--cp-accent);
+    }
+    .sidebar-note {
+      margin-top: auto;
+      border-top: 1px solid var(--cp-border);
+      padding-top: 16px;
+      color: var(--cp-text-muted);
+      font-size: 12px;
+      line-height: 1.6;
+    }
+    main { padding: 40px clamp(24px, 5vw, 72px) 72px; min-width: 0; }
+    .page { display: none; max-width: 1180px; margin: 0 auto; }
+    .page.active { display: block; animation: enter 220ms ease-out; }
+    @keyframes enter { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+    .eyebrow {
+      color: var(--cp-accent);
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      font-size: 12px;
+      font-weight: 800;
+    }
+    h2 { margin: 8px 0 8px; font-size: clamp(30px, 4vw, 48px); line-height: 1.08; letter-spacing: -0.035em; }
+    .lead { max-width: 760px; margin: 0 0 28px; color: var(--cp-text-muted); font-size: 17px; line-height: 1.65; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+    .card {
+      background: var(--cp-surface);
+      border: 1px solid var(--cp-border);
+      border-radius: 16px;
+      padding: 22px;
+      box-shadow: 0 1px 2px var(--cp-border);
+    }
+    .card h3 { margin: 0 0 6px; font-size: 17px; }
+    .card p { color: var(--cp-text-muted); line-height: 1.55; }
+    .field-label { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 8px; font-weight: 700; }
+    .field-label span { color: var(--cp-text-muted); font-weight: 500; font-size: 12px; }
+    textarea, input[type="number"] {
+      width: 100%;
+      border: 1px solid var(--cp-border);
+      border-radius: 0.625rem;
+      background: var(--cp-bg-elevated);
+      color: var(--cp-text);
+      padding: 12px;
+      outline: none;
+    }
+    textarea { min-height: 220px; resize: vertical; line-height: 1.65; }
+    textarea:focus, input:focus { border-color: var(--cp-accent); box-shadow: 0 0 0 3px var(--cp-accent-soft); }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 18px; }
+    .btn {
+      border: 1px solid var(--cp-border);
+      border-radius: 0.625rem;
+      padding: 10px 16px;
+      background: var(--cp-surface);
+      color: var(--cp-text);
+      font-weight: 750;
+    }
+    .btn:hover { border-color: var(--cp-border-strong); }
+    .btn.primary { background: var(--cp-accent); color: var(--cp-accent-fg); border-color: var(--cp-accent); }
+    .btn.primary:hover { background: var(--cp-accent-hover); }
+    .btn.ghost { background: transparent; }
+    .btn.danger { color: var(--cp-danger); }
+    .status { color: var(--cp-text-muted); font-size: 13px; }
+    .status.error { color: var(--cp-danger); }
+    .steps { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin: 28px 0; }
+    .step {
+      min-height: 92px;
+      border: 1px solid var(--cp-border);
+      border-radius: 0.625rem;
+      background: var(--cp-surface);
+      padding: 13px;
+    }
+    .step strong { display: block; margin-bottom: 5px; }
+    .step span { color: var(--cp-text-muted); font-size: 12px; line-height: 1.5; }
+    .step-num {
+      width: 24px;
+      height: 24px;
+      display: grid;
+      place-items: center;
+      margin-bottom: 10px;
+      border-radius: 50%;
+      background: var(--cp-accent-soft);
+      color: var(--cp-accent);
+      font-size: 12px;
+      font-weight: 800;
+    }
+    .rules { counter-reset: rules; display: grid; gap: 12px; }
+    .rule {
+      counter-increment: rules;
+      display: grid;
+      grid-template-columns: 40px 1fr;
+      gap: 14px;
+      align-items: start;
+      padding: 18px;
+      border: 1px solid var(--cp-border);
+      border-radius: 16px;
+      background: var(--cp-surface);
+    }
+    .rule::before {
+      content: counter(rules);
+      width: 36px;
+      height: 36px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: var(--cp-accent);
+      color: var(--cp-accent-fg);
+      font-weight: 800;
+    }
+    .rule h3 { margin: 0 0 4px; }
+    .rule p { margin: 0; color: var(--cp-text-muted); line-height: 1.55; }
+    .team-card { position: relative; overflow: hidden; min-height: 205px; }
+    .team-card::before {
+      content: "";
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: 5px;
+      background: var(--cp-accent);
+    }
+    .team-label { color: var(--cp-accent); font-size: 12px; font-weight: 800; letter-spacing: 0.08em; }
+    .member { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 9px 0; border-bottom: 1px solid var(--cp-border); }
+    .member:last-child { border-bottom: 0; }
+    .location { color: var(--cp-text-muted); font-size: 12px; }
+    .empty-state {
+      text-align: center;
+      padding: 60px 24px;
+      border: 1px dashed var(--cp-border-strong);
+      border-radius: 16px;
+      color: var(--cp-text-muted);
+    }
+    .draw-stage {
+      min-height: 430px;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      padding: 36px;
+      border: 1px solid var(--cp-border);
+      border-radius: 16px;
+      background: var(--cp-surface);
+    }
+    .prompt-card { max-width: 780px; }
+    .prompt-card h3 { margin: 0 0 18px; font-size: clamp(26px, 4vw, 44px); }
+    .prompt-block { padding: 18px; background: var(--cp-surface-soft); border-radius: 0.625rem; text-align: left; margin: 10px 0; }
+    .prompt-block span { display: block; color: var(--cp-text-muted); font-size: 12px; font-weight: 800; margin-bottom: 5px; }
+    .prompt-block strong { font-size: 20px; line-height: 1.45; }
+    .prompt-help { margin-top: 16px; color: var(--cp-text-muted); font-size: 13px; }
+    .timer-shell {
+      display: grid;
+      place-items: center;
+      min-height: 430px;
+      border: 1px solid var(--cp-border);
+      border-radius: 16px;
+      background: var(--cp-surface);
+      text-align: center;
+    }
+    .timer-mode { color: var(--cp-accent); font-size: 15px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; }
+    .timer-display {
+      margin: 16px 0 24px;
+      font-family: Consolas, "Courier New", Courier, monospace;
+      font-size: clamp(76px, 14vw, 160px);
+      font-weight: 800;
+      line-height: 0.9;
+      letter-spacing: -0.07em;
+    }
+    .timer-display.warning { color: var(--cp-warning); }
+    .timer-display.done { color: var(--cp-danger); }
+    .presets { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; margin: 18px 0; }
+    .preset {
+      border: 1px solid var(--cp-border);
+      border-radius: 999px;
+      padding: 8px 12px;
+      background: var(--cp-surface);
+      color: var(--cp-text);
+    }
+    .preset.active { background: var(--cp-accent-soft); color: var(--cp-accent); border-color: var(--cp-accent); }
+    .speaker {
+      margin-top: 20px;
+      min-height: 44px;
+      color: var(--cp-text-muted);
+    }
+    .speaker strong { color: var(--cp-text); }
+    .celebration {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      display: none;
+      place-items: center;
+      padding: 20px;
+      background: var(--cp-overlay);
+      backdrop-filter: blur(8px);
+    }
+    .celebration.show { display: grid; }
+    .celebration-card {
+      width: min(820px, 100%);
+      max-height: 88vh;
+      overflow: auto;
+      background: var(--cp-panel-strong);
+      border: 1px solid var(--cp-border);
+      border-radius: 16px;
+      box-shadow: var(--cp-shadow);
+      padding: 34px;
+      text-align: center;
+    }
+    .celebration-card h2 { color: var(--cp-accent); font-size: clamp(42px, 7vw, 76px); }
+    .celebration-card > p { color: var(--cp-text-muted); font-size: 18px; }
+    .result-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin: 24px 0; text-align: left; }
+    .result-team { background: var(--cp-surface-soft); border: 1px solid var(--cp-border); border-radius: 0.625rem; padding: 14px; }
+    .result-team strong { color: var(--cp-accent); }
+    .result-team div { margin-top: 6px; color: var(--cp-text-muted); line-height: 1.5; }
+    .pill { display: inline-flex; align-items: center; padding: 5px 9px; border-radius: 999px; background: var(--cp-accent-soft); color: var(--cp-accent); font-size: 12px; font-weight: 750; }
+    .hidden { display: none !important; }
+
+    @media (max-width: 900px) {
+      .app { grid-template-columns: 1fr; }
+      .sidebar { position: static; height: auto; border-right: 0; border-bottom: 1px solid var(--cp-border); padding: 18px; }
+      .brand { display: grid; grid-template-columns: 44px 1fr; gap: 12px; align-items: center; }
+      .brand h1 { margin: 0; }
+      .nav { grid-template-columns: repeat(5, minmax(0, 1fr)); overflow-x: auto; }
+      .nav button { text-align: center; white-space: nowrap; padding: 9px 7px; font-size: 12px; }
+      .sidebar-note { display: none; }
+      main { padding: 28px 16px 54px; }
+      .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .steps { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 620px) {
+      .grid-2, .grid-4, .result-grid { grid-template-columns: 1fr; }
+      h2 { font-size: 34px; }
+      .draw-stage, .timer-shell { min-height: 360px; padding: 22px; }
+      .celebration-card { padding: 24px 18px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">Y+</div>
+        <div>
+          <h1>Yes, And...</h1>
+          <p>AI 即兴产品发布会</p>
+        </div>
+      </div>
+      <nav class="nav" aria-label="游戏导航">
+        <button class="active" data-page="setup">01 名单与分组</button>
+        <button data-page="rules">02 游戏规则</button>
+        <button data-page="draw">03 抽取题目</button>
+        <button data-page="timer">04 游戏计时</button>
+        <button data-page="results">05 分组结果</button>
+      </nav>
+      <div class="sidebar-note">
+        主持模式 · 单机网页版<br />
+        建议投屏使用，会议语音继续通过 Teams 进行。
+      </div>
+    </aside>
+
+    <main>
+      <section id="setup" class="page active">
+        <div class="eyebrow">Game setup</div>
+        <h2>先让两座城市成为一支队伍</h2>
+        <p class="lead">录入上海与无锡的人员名单。系统将上海同事随机分配为四个小队的种子成员，再把无锡同事均衡加入。</p>
+
+        <div class="steps">
+          <div class="step"><div class="step-num">1</div><strong>录入名单</strong><span>每行一个名字，系统自动统计。</span></div>
+          <div class="step"><div class="step-num">2</div><strong>跨城分组</strong><span>组成4个上海＋无锡混合小队。</span></div>
+          <div class="step"><div class="step-num">3</div><strong>抽取题目</strong><span>每个小队获得不同的AI产品题。</span></div>
+          <div class="step"><div class="step-num">4</div><strong>即兴发布</strong><span>30秒思考，3分钟“Yes, And...”接力。</span></div>
+          <div class="step"><div class="step-num">5</div><strong>互动提问</strong><span>其他小队提问，发布团队即兴回答。</span></div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <label class="field-label" for="shanghaiNames">上海名单 <span id="shanghaiCount">0人</span></label>
+            <textarea id="shanghaiNames" placeholder="每行输入一个名字&#10;例如：&#10;Alice&#10;Bob&#10;Carol&#10;David">Alice
+Bob
+Carol
+David</textarea>
+          </div>
+          <div class="card">
+            <label class="field-label" for="wuxiNames">无锡名单 <span id="wuxiCount">0人</span></label>
+            <textarea id="wuxiNames" placeholder="每行输入一个名字">Eric
+Fiona
+Grace
+Henry
+Ivy
+Jack
+Kevin
+Lily
+Mason
+Nina</textarea>
+          </div>
+        </div>
+        <div class="actions">
+          <button id="groupButton" class="btn primary">打乱名单并分成4组</button>
+          <button id="clearButton" class="btn ghost">清空名单</button>
+          <span id="setupStatus" class="status">当前示例：上海4人，无锡10人</span>
+        </div>
+      </section>
+
+      <section id="rules" class="page">
+        <div class="eyebrow">How to play</div>
+        <h2>游戏规则</h2>
+        <p class="lead">没有标准答案。目标是接住队友的想法，把一个临时出现的AI产品共同讲完整。</p>
+        <div class="rules">
+          <article class="rule">
+            <div><h3>抽题后独立思考30秒</h3><p>不能讨论。每个人只需要想一个产品方向、功能或使用场景。</p></div>
+          </article>
+          <article class="rule">
+            <div><h3>第一位成员开始定义产品</h3><p>介绍产品名称、目标用户或核心价值，不需要一次把方案讲完整。</p></div>
+          </article>
+          <article class="rule">
+            <div><h3>每次接话必须以“是的，而且……”开始</h3><p>不能否定或推翻前面的内容，只能在现有想法上继续增加新的功能和解释。</p></div>
+          </article>
+          <article class="rule">
+            <div><h3>3分钟内所有成员都必须发言</h3><p>当前成员卡住超过5秒，其他人可以立即用“是的，而且……”完成救场。</p></div>
+          </article>
+          <article class="rule">
+            <div><h3>进入3分钟现场提问</h3><p>其他小队提出问题，产品组任何成员都可以回答，队友仍然可以继续补充。</p></div>
+          </article>
+        </div>
+      </section>
+
+      <section id="draw" class="page">
+        <div class="eyebrow">Prompt draw</div>
+        <h2>抽取AI产品题目</h2>
+        <p class="lead">选择一个小队，再为他们随机抽取“目标用户＋设计任务”。已经抽过的题目不会重复。</p>
+        <div class="actions" id="teamSelector"></div>
+        <div class="draw-stage">
+          <div id="promptEmpty" class="empty-state">
+            请先在“名单与分组”完成分组，然后选择小队并抽题。
+          </div>
+          <div id="promptCard" class="prompt-card hidden">
+            <span id="promptTeam" class="pill">Team 1</span>
+            <h3 id="promptTitle">准备抽题</h3>
+            <div class="prompt-block"><span>目标用户</span><strong id="promptAudience">—</strong></div>
+            <div class="prompt-block"><span>设计任务</span><strong id="promptTask">—</strong></div>
+            <div class="actions" style="justify-content:center">
+              <button id="drawPromptButton" class="btn primary">随机抽取题目</button>
+              <button id="showHintButton" class="btn ghost hidden">显示救援提示</button>
+            </div>
+            <div id="promptHint" class="prompt-help hidden"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="timer" class="page">
+        <div class="eyebrow">Game timer</div>
+        <h2>全场计时器</h2>
+        <p class="lead">主持人按照阶段切换时间。产品介绍阶段可以随机点名下一位发言者。</p>
+        <div class="timer-shell">
+          <div>
+            <div id="timerMode" class="timer-mode">独立思考</div>
+            <div id="timerDisplay" class="timer-display">00:30</div>
+            <div class="presets">
+              <button class="preset active" data-seconds="30" data-label="独立思考">30秒思考</button>
+              <button class="preset" data-seconds="180" data-label="产品接力介绍">3分钟介绍</button>
+              <button class="preset" data-seconds="180" data-label="现场提问">3分钟提问</button>
+              <button class="preset" data-seconds="30" data-label="小组切换">30秒切换</button>
+            </div>
+            <div class="actions" style="justify-content:center">
+              <button id="timerToggle" class="btn primary">开始</button>
+              <button id="timerReset" class="btn">重置</button>
+              <button id="nextSpeaker" class="btn ghost">随机下一位</button>
+            </div>
+            <div id="speaker" class="speaker">完成分组后，可以随机抽取下一位发言者。</div>
+          </div>
+        </div>
+      </section>
+
+      <section id="results" class="page">
+        <div class="eyebrow">Team results</div>
+        <h2>跨城市小队</h2>
+        <p class="lead">每个小队以一位上海同事为种子成员，并均衡加入无锡同事。</p>
+        <div id="teamsGrid" class="grid-4">
+          <div class="empty-state" style="grid-column:1/-1">尚未分组。请先录入名单并完成抽签。</div>
+        </div>
+        <div class="actions">
+          <button id="reshuffleButton" class="btn primary">重新抽签</button>
+          <button id="showCongratulationsButton" class="btn">再次展示 Congratulations</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="celebration" class="celebration" role="dialog" aria-modal="true" aria-labelledby="celebrationTitle">
+    <div class="celebration-card">
+      <div class="eyebrow">Teams are ready</div>
+      <h2 id="celebrationTitle">Congratulations!</h2>
+      <p>跨城市小队已经组成，请找到你的队友。</p>
+      <div id="celebrationResults" class="result-grid"></div>
+      <button id="closeCelebration" class="btn primary">开始游戏</button>
+    </div>
+  </div>
+
+  <script>
+    const prompts = [
+      { audience: "每天早上不愿意起床的人", task: "设计一个 AI，让他们期待开始新的一天", hint: "可以从个性化的晨间任务或故事开始。" },
+      { audience: "经常纠结“今天吃什么”的人", task: "设计一个 AI，让选择食物变得有趣", hint: "可以根据心情设计一场食物冒险。" },
+      { audience: "总是忘记把东西放在哪里的人", task: "设计一个 AI，帮助他们找回丢失的物品", hint: "尝试重建物品最后出现的场景。" },
+      { audience: "在电梯里遇到同事会感到尴尬的人", task: "设计一个 AI，让这几十秒变得自然有趣", hint: "寻找两个人都可以参与的小互动。" },
+      { audience: "经常忘记别人名字的人", task: "设计一个 AI，帮助他们自然地回忆起对方是谁", hint: "共同经历也许比直接显示名字更自然。" },
+      { audience: "买了很多菜但不知道做什么的人", task: "设计一个 AI，把剩余食材变成惊喜晚餐", hint: "可以把做饭设计成一次开盲盒。" },
+      { audience: "等电梯、排队或等车时感到无聊的人", task: "设计一个 AI，把等待时间变成值得期待的体验", hint: "设计一个只在等待时出现的小任务。" },
+      { audience: "在会议中不敢发言的人", task: "设计一个 AI，让他们的想法能够被团队听见", hint: "帮助用户寻找合适的表达方式和时机。" },
+      { audience: "刚加入新团队的员工", task: "设计一个 AI，让他们快速认识同事并融入团队", hint: "可以把团队信息变成一张探索地图。" },
+      { audience: "经常使用不同专业术语的同事", task: "设计一个 AI，让不同部门真正理解彼此", hint: "用对方熟悉的生活场景重新解释。" },
+      { audience: "独自在家工作的 Remote Worker", task: "设计一个 AI，让他们减少孤独感", hint: "安排短暂、低压力的真实互动。" },
+      { audience: "不知道如何结束聊天的人", task: "设计一个 AI，帮助他们自然地结束对话", hint: "从聊天内容中寻找自然的出口。" },
+      { audience: "发消息前总是反复修改的人", task: "设计一个 AI，让他们更有信心地按下“发送”", hint: "模拟对方可能会怎样理解这段话。" },
+      { audience: "想知道宠物在表达什么的主人", task: "设计一个 AI，帮助他们更好地理解宠物", hint: "结合动作、环境和生活习惯进行判断。" },
+      { audience: "害怕黑暗的小朋友", task: "设计一个 AI，让夜晚变成一场有趣的体验", hint: "让房间里的影子成为故事角色。" },
+      { audience: "总是不愿意收拾玩具的小朋友", task: "设计一个 AI，让整理房间变成游戏", hint: "每件玩具都可以拥有自己的回家任务。" },
+      { audience: "想保存人生故事的老年人", task: "设计一个 AI，帮助他们把回忆留给家人", hint: "从一张照片或一件旧物开始对话。" },
+      { audience: "每次拍合照都有人不满意的家庭", task: "设计一个 AI，让拍合照变成有趣的共同体验", hint: "不要只挑照片，也可以设计拍摄过程。" },
+      { audience: "经常养不活植物的人", task: "设计一个 AI，让他们和植物建立真正的联系", hint: "让植物拥有自己的性格和表达方式。" },
+      { audience: "总是很难决定周末做什么的朋友", task: "设计一个 AI，让大家期待共同的周末计划", hint: "把每个人的小愿望组合成一场任务。" }
+    ];
+
+    const teamNames = ["Spark Team", "Orbit Team", "Pixel Team", "Nova Team"];
+    let teams = [];
+    let selectedTeam = 0;
+    let assignedPrompts = {};
+    let usedPromptIndexes = new Set();
+    let timerId = null;
+    let timerRemaining = 30;
+    let timerInitial = 30;
+    let timerRunning = false;
+
+    const $ = (id) => document.getElementById(id);
+    const parseNames = (value) => [...new Set(value.split(/\n|,|，/).map(name => name.trim()).filter(Boolean))];
+    const shuffle = (items) => {
+      const copy = [...items];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    };
+
+    function updateCounts() {
+      $("shanghaiCount").textContent = `${parseNames($("shanghaiNames").value).length}人`;
+      $("wuxiCount").textContent = `${parseNames($("wuxiNames").value).length}人`;
+    }
+
+    function navigate(pageId) {
+      document.querySelectorAll(".page").forEach(page => page.classList.toggle("active", page.id === pageId));
+      document.querySelectorAll(".nav button").forEach(button => button.classList.toggle("active", button.dataset.page === pageId));
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function makeTeams(showCelebration = true) {
+      const shanghai = shuffle(parseNames($("shanghaiNames").value));
+      const wuxi = shuffle(parseNames($("wuxiNames").value));
+      const status = $("setupStatus");
+
+      if (shanghai.length < 4) {
+        status.textContent = "至少需要4位上海同事，才能为4个小队各安排一位种子成员。";
+        status.className = "status error";
+        return;
+      }
+      if (wuxi.length < 4) {
+        status.textContent = "建议至少录入4位无锡同事，确保每个小队都有跨城市成员。";
+        status.className = "status error";
+        return;
+      }
+
+      teams = teamNames.map((name, index) => ({ name, members: [{ name: shanghai[index], location: "上海" }] }));
+      shanghai.slice(4).forEach((name, index) => teams[index % 4].members.push({ name, location: "上海" }));
+      wuxi.forEach((name, index) => teams[index % 4].members.push({ name, location: "无锡" }));
+      teams.forEach(team => team.members = shuffle(team.members));
+
+      assignedPrompts = {};
+      usedPromptIndexes = new Set();
+      selectedTeam = 0;
+      status.textContent = `分组完成：共${shanghai.length + wuxi.length}人，已组成4个跨城市小队。`;
+      status.className = "status";
+      renderTeams();
+      renderTeamSelector();
+      updatePromptView();
+      if (showCelebration) showCelebrationDialog();
+    }
+
+    function renderTeams() {
+      if (!teams.length) return;
+      $("teamsGrid").innerHTML = teams.map((team, index) => `
+        <article class="card team-card">
+          <div class="team-label">TEAM ${index + 1}</div>
+          <h3>${team.name}</h3>
+          <div>${team.members.map(member => `
+            <div class="member"><strong>${escapeHtml(member.name)}</strong><span class="location">${member.location}</span></div>
+          `).join("")}</div>
+        </article>
+      `).join("");
+    }
+
+    function renderTeamSelector() {
+      if (!teams.length) {
+        $("teamSelector").innerHTML = "";
+        return;
+      }
+      $("teamSelector").innerHTML = teams.map((team, index) => `
+        <button class="btn ${selectedTeam === index ? "primary" : ""}" data-team-index="${index}">
+          ${team.name}${assignedPrompts[index] ? " · 已抽题" : ""}
+        </button>
+      `).join("");
+      $("teamSelector").querySelectorAll("button").forEach(button => {
+        button.addEventListener("click", () => {
+          selectedTeam = Number(button.dataset.teamIndex);
+          renderTeamSelector();
+          updatePromptView();
+        });
+      });
+    }
+
+    function showCelebrationDialog() {
+      $("celebrationResults").innerHTML = teams.map((team, index) => `
+        <div class="result-team">
+          <strong>${index + 1}. ${team.name}</strong>
+          <div>${team.members.map(member => `${escapeHtml(member.name)} · ${member.location}`).join("<br>")}</div>
+        </div>
+      `).join("");
+      $("celebration").classList.add("show");
+    }
+
+    function updatePromptView() {
+      if (!teams.length) {
+        $("promptEmpty").classList.remove("hidden");
+        $("promptCard").classList.add("hidden");
+        return;
+      }
+      $("promptEmpty").classList.add("hidden");
+      $("promptCard").classList.remove("hidden");
+      $("promptTeam").textContent = teams[selectedTeam].name;
+      const prompt = assignedPrompts[selectedTeam];
+      $("promptHint").classList.add("hidden");
+      if (!prompt) {
+        $("promptTitle").textContent = "准备抽题";
+        $("promptAudience").textContent = "等待随机抽取";
+        $("promptTask").textContent = "等待随机抽取";
+        $("drawPromptButton").textContent = "随机抽取题目";
+        $("showHintButton").classList.add("hidden");
+      } else {
+        $("promptTitle").textContent = "你们的AI产品挑战";
+        $("promptAudience").textContent = prompt.audience;
+        $("promptTask").textContent = prompt.task;
+        $("drawPromptButton").textContent = "重新抽取";
+        $("showHintButton").classList.remove("hidden");
+        $("promptHint").textContent = `救援提示：${prompt.hint}`;
+      }
+    }
+
+    function drawPrompt() {
+      if (!teams.length) return;
+      if (assignedPrompts[selectedTeam]) {
+        const previousIndex = prompts.indexOf(assignedPrompts[selectedTeam]);
+        usedPromptIndexes.delete(previousIndex);
+      }
+      let available = prompts.map((_, index) => index).filter(index => !usedPromptIndexes.has(index));
+      if (!available.length) {
+        usedPromptIndexes = new Set();
+        available = prompts.map((_, index) => index);
+      }
+      const promptIndex = available[Math.floor(Math.random() * available.length)];
+      assignedPrompts[selectedTeam] = prompts[promptIndex];
+      usedPromptIndexes.add(promptIndex);
+      renderTeamSelector();
+      updatePromptView();
+    }
+
+    function setTimer(seconds, label, clickedButton) {
+      clearInterval(timerId);
+      timerRunning = false;
+      timerRemaining = seconds;
+      timerInitial = seconds;
+      $("timerMode").textContent = label;
+      $("timerToggle").textContent = "开始";
+      document.querySelectorAll(".preset").forEach(button => button.classList.toggle("active", button === clickedButton));
+      renderTimer();
+    }
+
+    function toggleTimer() {
+      if (timerRemaining <= 0) timerRemaining = timerInitial;
+      timerRunning = !timerRunning;
+      $("timerToggle").textContent = timerRunning ? "暂停" : "继续";
+      if (timerRunning) {
+        timerId = setInterval(() => {
+          timerRemaining -= 1;
+          renderTimer();
+          if (timerRemaining <= 0) {
+            clearInterval(timerId);
+            timerRunning = false;
+            $("timerToggle").textContent = "重新开始";
+          }
+        }, 1000);
+      } else {
+        clearInterval(timerId);
+      }
+    }
+
+    function renderTimer() {
+      const minutes = Math.floor(timerRemaining / 60).toString().padStart(2, "0");
+      const seconds = Math.max(0, timerRemaining % 60).toString().padStart(2, "0");
+      $("timerDisplay").textContent = `${minutes}:${seconds}`;
+      $("timerDisplay").classList.toggle("warning", timerRemaining > 0 && timerRemaining <= 10);
+      $("timerDisplay").classList.toggle("done", timerRemaining <= 0);
+    }
+
+    function randomSpeaker() {
+      const members = teams.flatMap(team => team.members.map(member => ({ ...member, team: team.name })));
+      if (!members.length) {
+        $("speaker").textContent = "请先完成分组。";
+        return;
+      }
+      const member = members[Math.floor(Math.random() * members.length)];
+      $("speaker").innerHTML = `下一位：<strong>${escapeHtml(member.name)}</strong> · ${member.location} · ${member.team}<br>请用“是的，而且……”继续。`;
+    }
+
+    function escapeHtml(value) {
+      return value.replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;" })[char]);
+    }
+
+    document.querySelectorAll(".nav button").forEach(button => button.addEventListener("click", () => navigate(button.dataset.page)));
+    $("shanghaiNames").addEventListener("input", updateCounts);
+    $("wuxiNames").addEventListener("input", updateCounts);
+    $("groupButton").addEventListener("click", () => makeTeams(true));
+    $("clearButton").addEventListener("click", () => {
+      $("shanghaiNames").value = "";
+      $("wuxiNames").value = "";
+      updateCounts();
+      $("setupStatus").textContent = "名单已清空。";
+    });
+    $("closeCelebration").addEventListener("click", () => {
+      $("celebration").classList.remove("show");
+      navigate("results");
+    });
+    $("showCongratulationsButton").addEventListener("click", () => {
+      if (teams.length) showCelebrationDialog();
+    });
+    $("reshuffleButton").addEventListener("click", () => makeTeams(true));
+    $("drawPromptButton").addEventListener("click", drawPrompt);
+    $("showHintButton").addEventListener("click", () => $("promptHint").classList.toggle("hidden"));
+    document.querySelectorAll(".preset").forEach(button => button.addEventListener("click", () => setTimer(Number(button.dataset.seconds), button.dataset.label, button)));
+    $("timerToggle").addEventListener("click", toggleTimer);
+    $("timerReset").addEventListener("click", () => setTimer(timerInitial, $("timerMode").textContent, document.querySelector(".preset.active")));
+    $("nextSpeaker").addEventListener("click", randomSpeaker);
+    $("celebration").addEventListener("click", event => {
+      if (event.target === $("celebration")) $("celebration").classList.remove("show");
+    });
+
+    updateCounts();
+    renderTimer();
+  </script>
+</body>
+</html>

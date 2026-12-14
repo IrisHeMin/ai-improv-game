@@ -1,0 +1,61 @@
+{
+  "name": "ai-improv-game",
+  "version": "1.0.0",
+  "description": "Yes, And... AI improv product launch game for cross-city team activities",
+  "main": "src/main.js",
+  "author": "IrisHeMin",
+  "license": "MIT",
+  "private": true,
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/IrisHeMin/ai-improv-game.git"
+  },
+  "scripts": {
+    "start": "electron .",
+    "check": "node --check src/main.js",
+    "dist": "electron-builder --win --x64"
+  },
+  "devDependencies": {
+    "electron": "^39.2.7",
+    "electron-builder": "^26.0.12"
+  },
+  "build": {
+    "appId": "com.irishemin.aiimprovgame",
+    "productName": "Yes And AI Game",
+    "asar": true,
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "src/**/*",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "portable": {
+      "artifactName": "AI-Improv-Game-Portable-${version}-${arch}.${ext}"
+    },
+    "nsis": {
+      "artifactName": "AI-Improv-Game-Setup-${version}-${arch}.${ext}",
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Yes And AI Game"
+    }
+  }
+}
