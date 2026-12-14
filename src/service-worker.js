@@ -1,4 +1,4 @@
-const CACHE_NAME = "ai-improv-game-v2";
+const CACHE_NAME = "ai-improv-game-v3";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -7,7 +7,13 @@ const APP_SHELL = [
 ];
 
 self.addEventListener("install", event => {
-  event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_SHELL)));
+  event.waitUntil(
+    caches.open(CACHE_NAME).then(cache => Promise.all(
+      APP_SHELL.map(url =>
+        fetch(url, { cache: "reload" }).then(response => cache.put(url, response))
+      )
+    ))
+  );
   self.skipWaiting();
 });
 
@@ -24,12 +30,27 @@ self.addEventListener("fetch", event => {
     return;
   }
 
+  const requestUrl = new URL(event.request.url);
+  if (requestUrl.origin !== self.location.origin) {
+    return;
+  }
+
   event.respondWith(
-    caches.match(event.request).then(cached => {
-      return cached || fetch(event.request).then(response => {
+    fetch(event.request).then(response => {
+      if (response.ok) {
         const copy = response.clone();
         void caches.open(CACHE_NAME).then(cache => cache.put(event.request, copy));
-        return response;
+      }
+      return response;
+    }).catch(() => {
+      return caches.match(event.request).then(cached => {
+        if (cached) {
+          return cached;
+        }
+        if (event.request.mode === "navigate") {
+          return caches.match("./index.html");
+        }
+        throw new Error("Offline resource is not cached.");
       });
     })
   );
