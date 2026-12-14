@@ -1,6 +1,6 @@
 {
   "name": "ai-improv-game",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Yes, And... AI improv product launch game for cross-city team activities",
   "main": "src/main.js",
   "author": "IrisHeMin",
@@ -13,7 +13,7 @@
   "scripts": {
     "start": "electron .",
     "check": "node --check src/main.js",
-    "dist": "electron-builder --win --x64"
+    "dist": "electron-builder --win --x64 --publish never"
   },
   "devDependencies": {
     "electron": "^39.2.7",
