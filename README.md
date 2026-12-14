@@ -2,6 +2,14 @@
 
 一款适合跨城市团队活动的 AI 即兴产品设计游戏。主持人录入上海与无锡的人员名单，系统随机组成四个跨城市小队，并提供抽题、游戏规则、倒计时、随机点名和分组结果展示。
 
+## 在线使用和安装
+
+直接打开网页版：
+
+**https://irishemin.github.io/ai-improv-game/**
+
+网页打开后，点击左侧的“安装到桌面”，即可将它作为 PWA 安装。Chrome 或 Edge 也可以通过地址栏右侧的安装图标完成安装。安装后可以从桌面或开始菜单启动，并支持离线使用。
+
 ## 下载 Windows 桌面版
 
 前往 [GitHub Releases](https://github.com/IrisHeMin/ai-improv-game/releases/latest) 下载：
@@ -46,6 +54,14 @@ npm run dist
 # Yes, And... AI Improv Product Launch
 
 A local-first AI product improvisation game for cross-city team activities. It supports participant entry, balanced four-team grouping, prompt drawing, game rules, timers, random speaker selection, and team-result presentation.
+
+## Web app and PWA installation
+
+Open the hosted app:
+
+**https://irishemin.github.io/ai-improv-game/**
+
+Select **Install to desktop** in the app, or use the install icon in the Chrome or Edge address bar. The installed PWA can launch from the desktop or Start menu and works offline.
 
 ## Windows downloads
 

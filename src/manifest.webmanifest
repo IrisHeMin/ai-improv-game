@@ -1,0 +1,20 @@
+{
+  "name": "Yes, And... AI 即兴产品发布会",
+  "short_name": "AI 即兴游戏",
+  "description": "适合跨城市团队活动的 AI 即兴产品设计游戏",
+  "lang": "zh-CN",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f7f4ef",
+  "theme_color": "#b11f4b",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

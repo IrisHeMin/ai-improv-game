@@ -3,6 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#b11f4b" />
+  <meta name="description" content="适合跨城市团队活动的 Yes, And... AI 即兴产品发布会游戏" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="AI 即兴游戏" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
   <title>Yes, And... AI 即兴产品发布会</title>
   <script>
     (() => {
@@ -124,6 +131,15 @@
       color: var(--cp-text-muted);
       font-size: 12px;
       line-height: 1.6;
+    }
+    .install-panel {
+      display: grid;
+      gap: 7px;
+      margin-top: 12px;
+    }
+    .install-panel small {
+      color: var(--cp-text-muted);
+      line-height: 1.45;
     }
     main { padding: 40px clamp(24px, 5vw, 72px) 72px; min-width: 0; }
     .page { display: none; max-width: 1180px; margin: 0 auto; }
@@ -333,7 +349,7 @@
       .brand h1 { margin: 0; }
       .nav { grid-template-columns: repeat(5, minmax(0, 1fr)); overflow-x: auto; }
       .nav button { text-align: center; white-space: nowrap; padding: 9px 7px; font-size: 12px; }
-      .sidebar-note { display: none; }
+      .sidebar-note { margin-top: 0; border-top: 0; padding-top: 0; }
       main { padding: 28px 16px 54px; }
       .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .steps { grid-template-columns: 1fr; }
@@ -364,8 +380,12 @@
         <button data-page="results">05 分组结果</button>
       </nav>
       <div class="sidebar-note">
-        主持模式 · 单机网页版<br />
-        建议投屏使用，会议语音继续通过 Teams 进行。
+        主持模式 · 网页与桌面均可使用<br />
+        建议投屏，会议语音继续通过 Teams 进行。
+        <div id="installPanel" class="install-panel">
+          <button id="installAppButton" class="btn primary">安装到桌面</button>
+          <small id="installStatus">安装后可像普通 App 一样从桌面启动。</small>
+        </div>
       </div>
     </aside>
 
@@ -540,6 +560,7 @@ Nina</textarea>
     let timerRemaining = 30;
     let timerInitial = 30;
     let timerRunning = false;
+    let deferredInstallPrompt = null;
 
     const $ = (id) => document.getElementById(id);
     const parseNames = (value) => [...new Set(value.split(/\n|,|，/).map(name => name.trim()).filter(Boolean))];
@@ -734,6 +755,14 @@ Nina</textarea>
       return value.replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;" })[char]);
     }
 
+    function updateInstallExperience() {
+      const isElectron = navigator.userAgent.includes("Electron");
+      const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+      if (isElectron || isStandalone) {
+        $("installPanel").classList.add("hidden");
+      }
+    }
+
     document.querySelectorAll(".nav button").forEach(button => button.addEventListener("click", () => navigate(button.dataset.page)));
     $("shanghaiNames").addEventListener("input", updateCounts);
     $("wuxiNames").addEventListener("input", updateCounts);
@@ -758,12 +787,43 @@ Nina</textarea>
     $("timerToggle").addEventListener("click", toggleTimer);
     $("timerReset").addEventListener("click", () => setTimer(timerInitial, $("timerMode").textContent, document.querySelector(".preset.active")));
     $("nextSpeaker").addEventListener("click", randomSpeaker);
+    $("installAppButton").addEventListener("click", async () => {
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        await deferredInstallPrompt.userChoice;
+        deferredInstallPrompt = null;
+        $("installStatus").textContent = "如果安装成功，可以从桌面或开始菜单启动。";
+        return;
+      }
+
+      alert("如果没有弹出安装窗口：\n\nChrome / Edge：点击地址栏右侧的“安装”图标，或打开浏览器菜单 → 应用 → 安装此网站。\n\niPhone / iPad：点击“分享”→“添加到主屏幕”。");
+    });
     $("celebration").addEventListener("click", event => {
       if (event.target === $("celebration")) $("celebration").classList.remove("show");
     });
 
+    window.addEventListener("beforeinstallprompt", event => {
+      event.preventDefault();
+      deferredInstallPrompt = event;
+      $("installStatus").textContent = "此浏览器支持直接安装，点击按钮即可。";
+    });
+
+    window.addEventListener("appinstalled", () => {
+      deferredInstallPrompt = null;
+      $("installPanel").classList.add("hidden");
+    });
+
+    if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./service-worker.js").catch(error => {
+          console.error("Service worker registration failed:", error);
+        });
+      });
+    }
+
     updateCounts();
     renderTimer();
+    updateInstallExperience();
   </script>
 </body>
 </html>
