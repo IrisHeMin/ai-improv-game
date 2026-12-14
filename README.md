@@ -1,6 +1,6 @@
 # Yes, And... AI 即兴产品发布会
 
-一款适合跨城市团队活动的 AI 即兴产品设计游戏。主持人录入上海与无锡的人员名单，系统随机组成四个跨城市小队，并提供抽题、游戏规则、倒计时、随机点名和分组结果展示。
+一款适合跨城市团队活动的 AI 即兴产品设计游戏。主持人录入上海与无锡的人员名单，系统随机组成四个跨城市小队，并提供抽题、游戏规则、倒计时、随机点名、主持人录票和冠军 Congratulations 表扬榜。
 
 ## 在线使用和安装
 
@@ -53,7 +53,7 @@ npm run dist
 
 # Yes, And... AI Improv Product Launch
 
-A local-first AI product improvisation game for cross-city team activities. It supports participant entry, balanced four-team grouping, prompt drawing, game rules, timers, random speaker selection, and team-result presentation.
+A local-first AI product improvisation game for cross-city team activities. It supports participant entry, balanced four-team grouping, prompt drawing, game rules, timers, random speaker selection, host-entered voting, and a Congratulations winner leaderboard.
 
 ## Web app and PWA installation
 

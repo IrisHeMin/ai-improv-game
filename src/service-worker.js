@@ -1,4 +1,4 @@
-const CACHE_NAME = "ai-improv-game-v1";
+const CACHE_NAME = "ai-improv-game-v2";
 const APP_SHELL = [
   "./",
   "./index.html",

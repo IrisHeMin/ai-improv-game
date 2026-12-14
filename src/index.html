@@ -340,6 +340,51 @@
     .result-team strong { color: var(--cp-accent); }
     .result-team div { margin-top: 6px; color: var(--cp-text-muted); line-height: 1.5; }
     .pill { display: inline-flex; align-items: center; padding: 5px 9px; border-radius: 999px; background: var(--cp-accent-soft); color: var(--cp-accent); font-size: 12px; font-weight: 750; }
+    .vote-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+    .vote-card { text-align: center; }
+    .vote-card h3 { margin: 8px 0 4px; }
+    .vote-members { min-height: 42px; color: var(--cp-text-muted); font-size: 12px; line-height: 1.5; }
+    .vote-control { display: grid; grid-template-columns: 44px 1fr 44px; gap: 8px; align-items: center; margin-top: 16px; }
+    .vote-control button {
+      height: 44px;
+      border: 1px solid var(--cp-border);
+      border-radius: 0.625rem;
+      background: var(--cp-surface-soft);
+      color: var(--cp-text);
+      font-size: 20px;
+      font-weight: 800;
+    }
+    .vote-control button:hover { border-color: var(--cp-accent); color: var(--cp-accent); }
+    .vote-control input { min-width: 0; height: 44px; text-align: center; font-size: 20px; font-weight: 800; }
+    .winner-board {
+      margin-top: 24px;
+      padding: clamp(24px, 5vw, 48px);
+      border: 1px solid var(--cp-border);
+      border-radius: 16px;
+      background: var(--cp-surface);
+      text-align: center;
+      box-shadow: var(--cp-shadow);
+    }
+    .winner-board h3 { margin: 8px 0; color: var(--cp-accent); font-size: clamp(38px, 7vw, 72px); letter-spacing: -0.04em; }
+    .winner-name { margin: 8px 0 4px; font-size: clamp(26px, 4vw, 42px); font-weight: 850; }
+    .winner-score { color: var(--cp-text-muted); font-size: 17px; }
+    .winner-members { margin: 14px auto 28px; max-width: 760px; color: var(--cp-text-muted); line-height: 1.7; }
+    .leaderboard { max-width: 780px; margin: 28px auto 0; display: grid; gap: 8px; text-align: left; }
+    .rank-row {
+      display: grid;
+      grid-template-columns: 52px 1fr auto;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 16px;
+      border: 1px solid var(--cp-border);
+      border-radius: 0.625rem;
+      background: var(--cp-bg-elevated);
+    }
+    .rank-row.winner { border-color: var(--cp-accent); background: var(--cp-accent-soft); }
+    .rank-number { color: var(--cp-accent); font-size: 22px; font-weight: 850; }
+    .rank-team strong { display: block; }
+    .rank-team span { color: var(--cp-text-muted); font-size: 12px; }
+    .rank-votes { font-size: 18px; font-weight: 850; }
     .hidden { display: none !important; }
 
     @media (max-width: 900px) {
@@ -347,15 +392,15 @@
       .sidebar { position: static; height: auto; border-right: 0; border-bottom: 1px solid var(--cp-border); padding: 18px; }
       .brand { display: grid; grid-template-columns: 44px 1fr; gap: 12px; align-items: center; }
       .brand h1 { margin: 0; }
-      .nav { grid-template-columns: repeat(5, minmax(0, 1fr)); overflow-x: auto; }
+      .nav { grid-template-columns: repeat(6, minmax(0, 1fr)); overflow-x: auto; }
       .nav button { text-align: center; white-space: nowrap; padding: 9px 7px; font-size: 12px; }
       .sidebar-note { margin-top: 0; border-top: 0; padding-top: 0; }
       main { padding: 28px 16px 54px; }
-      .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-4, .vote-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .steps { grid-template-columns: 1fr; }
     }
     @media (max-width: 620px) {
-      .grid-2, .grid-4, .result-grid { grid-template-columns: 1fr; }
+      .grid-2, .grid-4, .vote-grid, .result-grid { grid-template-columns: 1fr; }
       h2 { font-size: 34px; }
       .draw-stage, .timer-shell { min-height: 360px; padding: 22px; }
       .celebration-card { padding: 24px 18px; }
@@ -378,6 +423,7 @@
         <button data-page="draw">03 抽取题目</button>
         <button data-page="timer">04 游戏计时</button>
         <button data-page="results">05 分组结果</button>
+        <button data-page="voting">06 投票与冠军</button>
       </nav>
       <div class="sidebar-note">
         主持模式 · 网页与桌面均可使用<br />
@@ -514,6 +560,29 @@ Nina</textarea>
           <button id="showCongratulationsButton" class="btn">再次展示 Congratulations</button>
         </div>
       </section>
+
+      <section id="voting" class="page">
+        <div class="eyebrow">Vote and celebrate</div>
+        <h2>投票与冠军表扬榜</h2>
+        <p class="lead">主持人输入每组获得的票数，系统自动排序并公布冠军。如果最高票相同，将展示并列冠军。</p>
+        <div id="voteGrid" class="vote-grid">
+          <div class="empty-state" style="grid-column:1/-1">尚未分组。请先完成名单抽签，再回来录入票数。</div>
+        </div>
+        <div class="actions">
+          <button id="announceWinnerButton" class="btn primary">公布冠军</button>
+          <button id="resetVotesButton" class="btn ghost">票数归零</button>
+          <span id="voteStatus" class="status">每组可以获得任意数量的票。</span>
+        </div>
+
+        <div id="winnerBoard" class="winner-board hidden">
+          <div class="eyebrow">The audience has spoken</div>
+          <h3>Congratulations!</h3>
+          <div id="winnerName" class="winner-name"></div>
+          <div id="winnerScore" class="winner-score"></div>
+          <div id="winnerMembers" class="winner-members"></div>
+          <div id="leaderboard" class="leaderboard"></div>
+        </div>
+      </section>
     </main>
   </div>
 
@@ -561,6 +630,7 @@ Nina</textarea>
     let timerInitial = 30;
     let timerRunning = false;
     let deferredInstallPrompt = null;
+    let teamVotes = [0, 0, 0, 0];
 
     const $ = (id) => document.getElementById(id);
     const parseNames = (value) => [...new Set(value.split(/\n|,|，/).map(name => name.trim()).filter(Boolean))];
@@ -608,10 +678,12 @@ Nina</textarea>
       assignedPrompts = {};
       usedPromptIndexes = new Set();
       selectedTeam = 0;
+      teamVotes = [0, 0, 0, 0];
       status.textContent = `分组完成：共${shanghai.length + wuxi.length}人，已组成4个跨城市小队。`;
       status.className = "status";
       renderTeams();
       renderTeamSelector();
+      renderVoting();
       updatePromptView();
       if (showCelebration) showCelebrationDialog();
     }
@@ -646,6 +718,90 @@ Nina</textarea>
           updatePromptView();
         });
       });
+    }
+
+    function renderVoting() {
+      $("winnerBoard").classList.add("hidden");
+      if (!teams.length) {
+        $("voteGrid").innerHTML = '<div class="empty-state" style="grid-column:1/-1">尚未分组。请先完成名单抽签，再回来录入票数。</div>';
+        return;
+      }
+
+      $("voteGrid").innerHTML = teams.map((team, index) => `
+        <article class="card vote-card">
+          <div class="team-label">TEAM ${index + 1}</div>
+          <h3>${team.name}</h3>
+          <div class="vote-members">${team.members.map(member => escapeHtml(member.name)).join(" · ")}</div>
+          <div class="vote-control">
+            <button type="button" data-vote-action="decrease" data-team-index="${index}" aria-label="${team.name} 减少一票">−</button>
+            <input type="number" min="0" step="1" value="${teamVotes[index]}" data-vote-input="${index}" aria-label="${team.name} 票数" />
+            <button type="button" data-vote-action="increase" data-team-index="${index}" aria-label="${team.name} 增加一票">+</button>
+          </div>
+        </article>
+      `).join("");
+    }
+
+    function updateVote(teamIndex, value) {
+      teamVotes[teamIndex] = Math.max(0, Math.floor(Number(value) || 0));
+      const input = document.querySelector(`[data-vote-input="${teamIndex}"]`);
+      if (input) input.value = teamVotes[teamIndex];
+      $("winnerBoard").classList.add("hidden");
+      $("voteStatus").textContent = "票数已更新，点击“公布冠军”查看结果。";
+      $("voteStatus").className = "status";
+    }
+
+    function announceWinner() {
+      if (!teams.length) {
+        $("voteStatus").textContent = "请先完成名单分组。";
+        $("voteStatus").className = "status error";
+        return;
+      }
+
+      document.querySelectorAll("[data-vote-input]").forEach(input => {
+        teamVotes[Number(input.dataset.voteInput)] = Math.max(0, Math.floor(Number(input.value) || 0));
+      });
+
+      const highestVote = Math.max(...teamVotes);
+      if (highestVote <= 0) {
+        $("voteStatus").textContent = "请至少为一个小组输入票数。";
+        $("voteStatus").className = "status error";
+        return;
+      }
+
+      const ranked = teams
+        .map((team, index) => ({ ...team, originalIndex: index, votes: teamVotes[index] }))
+        .sort((a, b) => b.votes - a.votes || a.originalIndex - b.originalIndex);
+      const winners = ranked.filter(team => team.votes === highestVote);
+      const winnerLabel = winners.length > 1 ? "并列冠军" : "冠军";
+
+      $("winnerName").textContent = `${winnerLabel}：${winners.map(team => team.name).join(" & ")}`;
+      $("winnerScore").textContent = `${highestVote} 票 · 谢谢你们精彩的想象力和团队配合！`;
+      $("winnerMembers").innerHTML = winners.map(team => `
+        <strong>${team.name}</strong>：${team.members.map(member => `${escapeHtml(member.name)} · ${member.location}`).join("、")}
+      `).join("<br>");
+
+      let previousVotes = null;
+      let previousRank = 0;
+      $("leaderboard").innerHTML = ranked.map((team, index) => {
+        const rank = team.votes === previousVotes ? previousRank : index + 1;
+        previousVotes = team.votes;
+        previousRank = rank;
+        return `
+          <div class="rank-row ${team.votes === highestVote ? "winner" : ""}">
+            <div class="rank-number">#${rank}</div>
+            <div class="rank-team">
+              <strong>${team.name}</strong>
+              <span>${team.members.map(member => escapeHtml(member.name)).join(" · ")}</span>
+            </div>
+            <div class="rank-votes">${team.votes}票</div>
+          </div>
+        `;
+      }).join("");
+
+      $("voteStatus").textContent = "冠军已经公布！";
+      $("voteStatus").className = "status";
+      $("winnerBoard").classList.remove("hidden");
+      $("winnerBoard").scrollIntoView({ behavior: "smooth", block: "start" });
     }
 
     function showCelebrationDialog() {
@@ -787,6 +943,24 @@ Nina</textarea>
     $("timerToggle").addEventListener("click", toggleTimer);
     $("timerReset").addEventListener("click", () => setTimer(timerInitial, $("timerMode").textContent, document.querySelector(".preset.active")));
     $("nextSpeaker").addEventListener("click", randomSpeaker);
+    $("voteGrid").addEventListener("click", event => {
+      const button = event.target.closest("[data-vote-action]");
+      if (!button) return;
+      const teamIndex = Number(button.dataset.teamIndex);
+      const change = button.dataset.voteAction === "increase" ? 1 : -1;
+      updateVote(teamIndex, teamVotes[teamIndex] + change);
+    });
+    $("voteGrid").addEventListener("input", event => {
+      if (!event.target.matches("[data-vote-input]")) return;
+      updateVote(Number(event.target.dataset.voteInput), event.target.value);
+    });
+    $("announceWinnerButton").addEventListener("click", announceWinner);
+    $("resetVotesButton").addEventListener("click", () => {
+      teamVotes = [0, 0, 0, 0];
+      renderVoting();
+      $("voteStatus").textContent = "票数已归零。";
+      $("voteStatus").className = "status";
+    });
     $("installAppButton").addEventListener("click", async () => {
       if (deferredInstallPrompt) {
         deferredInstallPrompt.prompt();
